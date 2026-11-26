@@ -711,7 +711,7 @@
         <div class="card">
             <h3>Gasto sanitario per cápita por CCAA (€/habitante, 2026)</h3>
             <canvas id="chart-ccaa-sanidad-pc" style="max-height:520px;"></canvas>
-            <p style="font-size:12px; color:var(--text-secondary); margin-top:8px;">Fuente: FADSP, Presupuestos Sanitarios de las CCAA 2026. La media nacional es 2.014 €/hab. La brecha entre la comunidad con más gasto (Asturias, 2.507 €) y la de menos (Murcia, 1.511 €) es del 66%.</p>
+            <p style="font-size:12px; color:var(--text-secondary); margin-top:8px;">Fuente: FADSP, Presupuestos Sanitarios de las CCAA 2026. Las cifras de Galicia, Castilla y León, Canarias, Castilla-La Mancha y La Rioja (*) son estimaciones: aplican al dato de 2025 un crecimiento aproximado del 3%. La media de las 17 comunidades, ponderada por población, es 1.818 €/hab. La brecha entre la comunidad con más gasto (Asturias, 2.507 €) y la de menos (Murcia, 1.511 €) es del 66%.</p>
         </div>
 
         <div class="chart-grid">
@@ -1304,6 +1304,12 @@ const CCAA_DATA = [
     {nombre:'La Rioja', poblacion:330457, regimen:'común', presupuesto_total:2084, sanidad_total:657, sanidad_pc:1989, educacion_total:310, educacion_pc:938, social_total:220, social_pc:666, entregas:1440, entregas_pc:4358, color:'#90a4ae'},
 ];
 
+// Cifras estimadas (revisión de 26/11/2026): presupuesto total de comunidades con
+// presupuesto prorrogado sin dato consolidado, y gasto sanitario 2026 extrapolado
+// desde 2025 donde no se encontró la cifra de la FADSP.
+const PRES_EST = {'Castilla y León':'estimación', 'Aragón':'estimación', 'Murcia':'estimación', 'Baleares':'estimación', 'Extremadura':'estimación', 'Cantabria':'presupuesto aprobado de 2025'};
+const SAN_EST = ['Galicia', 'Castilla y León', 'Canarias', 'Castilla-La Mancha', 'La Rioja'];
+
 // Add computed per-capita fields
 CCAA_DATA.forEach(d => {
     d.presupuesto_pc = Math.round(d.presupuesto_total * 1e6 / d.poblacion);
@@ -1311,7 +1317,8 @@ CCAA_DATA.forEach(d => {
 
 // Medias nacionales
 const CCAA_AVG = {
-    sanidad_pc: 2014,
+    // Media ponderada por población de las 17 CCAA (antes 2.014, cifra de prensa sobre otra base)
+    sanidad_pc: Math.round(CCAA_DATA.reduce((s,d)=>s+d.sanidad_total,0)*1e6 / CCAA_DATA.reduce((s,d)=>s+d.poblacion,0)),
     educacion_pc: 1030,
     social_pc: 695,
     presupuesto_pc: Math.round(CCAA_DATA.reduce((s,d)=>s+d.presupuesto_total,0)*1e6 / CCAA_DATA.reduce((s,d)=>s+d.poblacion,0)),
@@ -1390,10 +1397,10 @@ function openCCAADetail(nombre) {
     const body = document.getElementById('ccaa-detail-body');
     body.innerHTML = `
         <h2 style="display:flex;align-items:center;gap:10px;"><span style="width:6px;height:28px;background:${d.color};border-radius:3px;display:inline-block;"></span> ${d.nombre}</h2>
-        <div class="detail-sub">${fmtN(d.poblacion)} habitantes · Régimen ${d.regimen} · Presupuesto total: ${fmtN(d.presupuesto_total)} M€ (${fmtN(ppc)} €/hab)</div>
+        <div class="detail-sub">${fmtN(d.poblacion)} habitantes · Régimen ${d.regimen} · Presupuesto total: ${PRES_EST[d.nombre] ? '~' : ''}${fmtN(d.presupuesto_total)} M€ (${fmtN(ppc)} €/hab)${PRES_EST[d.nombre] ? ' · presupuesto prorrogado: la cifra es ' + PRES_EST[d.nombre] + ', y con ella los porcentajes sobre el presupuesto' : ''}</div>
 
         <div class="detail-kpis">
-            <div class="detail-kpi san"><div class="detail-kpi-label">Sanidad</div><div class="detail-kpi-val">${fmtN(d.sanidad_total)} M€</div><div class="detail-kpi-sub">${fmtN(d.sanidad_pc)} €/hab · ${(d.sanidad_total/d.presupuesto_total*100).toFixed(1)}% ppto</div></div>
+            <div class="detail-kpi san"><div class="detail-kpi-label">Sanidad</div><div class="detail-kpi-val">${fmtN(d.sanidad_total)} M€</div><div class="detail-kpi-sub">${fmtN(d.sanidad_pc)} €/hab${SAN_EST.includes(d.nombre) ? ' (estimación)' : ''} · ${(d.sanidad_total/d.presupuesto_total*100).toFixed(1)}% ppto</div></div>
             <div class="detail-kpi edu"><div class="detail-kpi-label">Educación</div><div class="detail-kpi-val">${fmtN(d.educacion_total)} M€</div><div class="detail-kpi-sub">${fmtN(d.educacion_pc)} €/hab · ${(d.educacion_total/d.presupuesto_total*100).toFixed(1)}% ppto</div></div>
             <div class="detail-kpi soc"><div class="detail-kpi-label">Protección social</div><div class="detail-kpi-val">${fmtN(d.social_total)} M€</div><div class="detail-kpi-sub">${fmtN(d.social_pc)} €/hab · ${(d.social_total/d.presupuesto_total*100).toFixed(1)}% ppto</div></div>
             ${entregasInfo}
@@ -1428,7 +1435,7 @@ function openCCAADetail(nombre) {
             </div>
         </div>
 
-        <p style="font-size:11px;color:var(--text-secondary);margin-top:12px;">Fuentes: Sanidad — FADSP (ptos. iniciales 2026). Educación — Mº Educación (gasto público 2023). Protección social — FEDEA/estimaciones 2023. Población — INE, abril 2026.</p>
+        <p style="font-size:11px;color:var(--text-secondary);margin-top:12px;">Fuentes: Sanidad — FADSP (ptos. iniciales 2026; en cinco CCAA, estimación sobre 2025). Media sanitaria: ponderada por población de las 17 CCAA. Educación — Mº Educación (gasto público 2023). Protección social — FEDEA/estimaciones 2023. Población — INE, abril 2026.</p>
     `;
 
     // Doughnut chart
@@ -1535,7 +1542,7 @@ const ccaaSanSort = [...CCAA_DATA].sort((a,b) => b.sanidad_pc - a.sanidad_pc);
 new Chart(document.getElementById('chart-ccaa-sanidad-pc'), {
     type: 'bar',
     data: {
-        labels: ccaaSanSort.map(d => d.nombre),
+        labels: ccaaSanSort.map(d => SAN_EST.includes(d.nombre) ? d.nombre + ' *' : d.nombre),
         datasets: [{
             data: ccaaSanSort.map(d => d.sanidad_pc),
             backgroundColor: ccaaSanSort.map(d => d.color + 'BB'),
@@ -1550,7 +1557,7 @@ new Chart(document.getElementById('chart-ccaa-sanidad-pc'), {
                 const d = ccaaSanSort[ctx.dataIndex];
                 const diff = d.sanidad_pc - CCAA_AVG.sanidad_pc;
                 const sign = diff >= 0 ? '+' : '';
-                return [`${fmtN(d.sanidad_pc)} €/hab (${sign}${fmtN(diff)} vs media)`, `Total: ${fmtN(d.sanidad_total)} M€`];
+                return [`${fmtN(d.sanidad_pc)} €/hab (${sign}${fmtN(diff)} vs media)${SAN_EST.includes(d.nombre) ? ' · estimación' : ''}`, `Total: ${fmtN(d.sanidad_total)} M€`];
             }}},
             annotation: {}
         },
