@@ -64,6 +64,12 @@ Los datos proceden de fuentes públicas y han sido procesados con la ayuda de he
 
 Dicho esto: que un ejercicio ciudadano de divulgación pueda contener alguna imprecisión no exime a las administraciones públicas de su obligación de informar con claridad sobre cómo gestionan los recursos de todos. Ese servicio, a día de hoy, sigue sin prestarse.
 
+## Cómo citar
+
+Cordovilla, J. (2026). *Presupuestos de España Explicados: panel interactivo de los Presupuestos Generales del Estado*. Zenodo. https://doi.org/10.5281/zenodo.24753575
+
+Este DOI remite siempre a la versión más reciente. Cada versión tiene además su propio DOI en Zenodo.
+
 ## Licencia
 
 Datos de dominio público (Gobierno de España). Contenido y visualización: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
