@@ -1,0 +1,29 @@
+{
+  "upload_type": "software",
+  "title": "Presupuestos de España Explicados: panel interactivo de los Presupuestos Generales del Estado",
+  "creators": [
+    {
+      "name": "Cordovilla, José",
+      "orcid": "0009-0007-0693-5981"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "language": "spa",
+  "access_right": "open",
+  "description": "<p>Panel interactivo que explica los Presupuestos Generales del Estado de España de forma visual y accesible: visión general, ingresos, gastos, políticas de gasto, estructura por subsectores, transferencias a comunidades autónomas y contexto fiscal. Aplicación web autocontenida (HTML y Chart.js) con los PGE vigentes (2025 prorrogados).</p><p>Versión web: https://jcordovilla.github.io/presupuestos-espana/</p>",
+  "keywords": [
+    "presupuestos generales del estado",
+    "transparencia presupuestaria",
+    "finanzas públicas",
+    "España",
+    "visualización de datos"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://jcordovilla.github.io/presupuestos-espana/",
+      "relation": "isVariantFormOf",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}
